@@ -33,14 +33,17 @@ from reportlab.platypus import (
 )
 
 # ── Palette ───────────────────────────────────────────────────────────────────
-NAVY  = "#1B2A4A"
-AMBER = "#E8820C"
-TEAL  = "#2E8B8B"
+# Matches christopher-kang.com: deep clinical teal, warm ochre/sand, paper neutrals.
+# (Variable names kept so the rest of the file is unchanged: NAVY is now the deep
+# teal and AMBER the ochre accent.)
+NAVY  = "#033633"   # deep teal: header, table headers, chart titles
+AMBER = "#B98A3A"   # ochre: accents, headline, numbering, current-yield line
+TEAL  = "#14655D"   # site teal: falling yields/spreads, positive returns
 RED   = "#C0392B"
-LGRAY = "#E0E0E0"
-MGRAY = "#888888"
-DGRAY = "#2C2C2C"
-ALT   = "#F6F6F6"
+LGRAY = "#E3DED5"   # warm hairlines
+MGRAY = "#8A8178"   # warm gray captions
+DGRAY = "#2A2520"   # ink
+ALT   = "#F7F5F0"   # paper: alternating table rows
 
 _NAVY  = colors.HexColor(NAVY)
 _AMBER = colors.HexColor(AMBER)
@@ -141,7 +144,7 @@ def _yield_curve_chart(payload_yields: dict, output_path: str) -> str:
     valid_xs = [m for i, m in enumerate(TREASURY_MATURITIES) if ms_vals[i] and cu_vals[i]]
     if valid_xs:
         avg_diff = sum(c - m for c, m in zip(valid_cu, valid_ms)) / len(valid_xs)
-        fill_c   = "#FDE8CC" if avg_diff > 0 else "#CCE8F0"
+        fill_c   = "#F3E2C7" if avg_diff > 0 else "#C5E6E1"
         ax.fill_between(valid_xs, valid_ms, valid_cu, alpha=0.3, color=fill_c, zorder=1)
 
     ax.set_xlabel("Maturity (Years)", labelpad=4)
@@ -424,7 +427,7 @@ def generate_report(payload: dict, narrative: dict, output_path: str) -> str:
     # ── Header ────────────────────────────────────────────────────────────────
     sub_hdr = Table([[
         Paragraph(
-            '<font color="#7A9BBF" size="7"><b>FIXED INCOME RESEARCH</b></font>',
+            '<font color="#93B7AF" size="7"><b>FIXED INCOME RESEARCH</b></font>',
             _sty("sh1", fontSize=7, fontName="Helvetica")),
         Paragraph(
             f'<font color="{AMBER}" size="7">{_week_range_label(week_ending)}</font>',
@@ -537,7 +540,7 @@ def generate_report(payload: dict, narrative: dict, output_path: str) -> str:
         ap_tbl  = Table(ap_data,
                         colWidths=[1.5 * inch, 0.9 * inch, 1.1 * inch, 3.9 * inch])
         ap_tbl.setStyle(TableStyle([
-            ("BACKGROUND",    (0, 0), (-1, 0), colors.HexColor("#3C3C3C")),
+            ("BACKGROUND",    (0, 0), (-1, 0), colors.HexColor(DGRAY)),
             ("TEXTCOLOR",     (0, 0), (-1, 0), _WHITE),
             ("FONTNAME",      (0, 0), (-1, 0), "Helvetica-Bold"),
             ("FONTSIZE",      (0, 0), (-1, -1), 6.5),
