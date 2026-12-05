@@ -17,7 +17,10 @@ from dotenv import load_dotenv
 os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 os.environ.setdefault("REQUESTS_CA_BUNDLE", certifi.where())
 
-FRED_BASE = "https://api.stlouisfed.org/fred/series/observations"
+try:
+    from tools.fred_utils import fred_get
+except ImportError:
+    from fred_utils import fred_get
 
 SPREAD_SERIES = {
     "BAMLC0A0CM":  "IG_OAS",
@@ -37,17 +40,8 @@ def _month_start() -> date:
 
 def _fetch_latest_on_or_before(series_id: str, as_of: date, api_key: str) -> dict:
     """Fetch most recent non-null value on or before as_of."""
-    params = {
-        "series_id":       series_id,
-        "api_key":         api_key,
-        "file_type":       "json",
-        "observation_end": as_of.isoformat(),
-        "sort_order":      "desc",
-        "limit":           5,
-    }
-    resp = requests.get(FRED_BASE, params=params, timeout=15)
-    resp.raise_for_status()
-    for obs in resp.json().get("observations", []):
+    data = fred_get(series_id, api_key, observation_end=as_of.isoformat(), sort_order="desc", limit=5)
+    for obs in data.get("observations", []):
         if obs["value"] != ".":
             return {"value": float(obs["value"]), "observation_date": obs["date"],
                     "source": f"FRED:{series_id}"}
